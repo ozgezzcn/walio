@@ -8,6 +8,11 @@
 
 <p align="center">A local-first monthly budget app for iOS, Android and the web.</p>
 
+<p align="center">
+  <a href="https://walio.kesfiyat.workers.dev"><strong>Live demo</strong></a> ·
+  installable web app; data stays in your browser and it works offline after the first visit
+</p>
+
 Walio lets you set a monthly spending limit, split it into category budgets, log an expense in a
 few seconds and always see what is left: for the month, for each category and for today. There
 is no account and no backend. Data lives in SQLite on the device and the app works offline.
@@ -173,7 +178,16 @@ npm run test:pwa      # Playwright on the production build (needs serve:web runn
 Content-Security-Policy and cross-origin isolation. Assets that come from packages (the SQLite
 WebAssembly file, Expo Router images) are written to `assets/vendor/`, never to a `node_modules`
 folder, which some hosts (Cloudflare's Wrangler upload) skip; the build fails if such a path
-remains. No public deployment exists yet.
+remains.
+
+The [live demo](https://walio.kesfiyat.workers.dev) is the same production build served by
+Cloudflare Workers Static Assets: static files only, no Worker script, no backend
+([`wrangler.jsonc`](wrangler.jsonc)). To publish a build to your own Cloudflare account:
+
+```bash
+npm run build:web
+npx wrangler@4 deploy   # uploads dist/ as the Worker "walio"
+```
 
 How the web app behaves:
 
@@ -246,6 +260,9 @@ More: [`docs/SECURITY_PRIVACY.md`](docs/SECURITY_PRIVACY.md).
   areas) still needs a check on a real iPhone; Playwright's WebKit on Windows cannot open the
   database, so it is no substitute. Safari / iOS 16.4 or later is required; private browsing in
   Safari has no persistent storage (Walio then shows that data cannot be stored).
+- On Cloudflare, file names containing `[`, `]` or `@` (one route chunk and some Expo Router
+  images) are answered with a redirect to their percent-encoded URL. Browsers and the service
+  worker follow it; it costs one extra round trip for those files when online.
 - First-visit mobile Lighthouse performance is about 55 (simulated slow 4G); the React Native Web
   framework code dominates. Later visits load from the service worker cache.
 - No sync between devices, no recurring expenses, no income tracking.
