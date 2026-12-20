@@ -1,6 +1,7 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import {
   copyFileSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -151,11 +152,29 @@ test('manifest, icons and headers make the app installable and cross-origin isol
   const touch = await request.get('/icons/apple-touch-icon.png');
   expect(pngSize(await touch.body())).toBe('180x180');
 
-  const wasm = readdirSync(join(PWA_DIR, 'assets/node_modules/expo-sqlite/web/wa-sqlite')).find((f) =>
+  // Package assets live under /assets/vendor/: Cloudflare's upload skips "node_modules" folders,
+  // so nothing may be served from one (D-067).
+  expect(existsSync(join(PWA_DIR, 'assets/node_modules'))).toBe(false);
+  const wasm = readdirSync(join(PWA_DIR, 'assets/vendor/expo-sqlite/web/wa-sqlite')).find((f) =>
     f.endsWith('.wasm'),
   );
-  const wasmRes = await request.get(`/assets/node_modules/expo-sqlite/web/wa-sqlite/${wasm}`);
+  const wasmRes = await request.get(`/assets/vendor/expo-sqlite/web/wa-sqlite/${wasm}`);
+  expect(wasmRes.status()).toBe(200);
   expect(wasmRes.headers()['content-type']).toBe('application/wasm');
+  expect((await wasmRes.body()).subarray(0, 4).toString('hex')).toBe('0061736d');
+  // The service worker precaches exactly files of this build, none under a node_modules path, and
+  // the SQLite worker asks for the same WebAssembly URL.
+  const precache = JSON.parse(
+    /const PRECACHE = (\[[\s\S]*?\]);/.exec(readFileSync(join(PWA_DIR, 'sw.js'), 'utf8'))![1]!,
+  ) as string[];
+  expect(precache).toContain(`/assets/vendor/expo-sqlite/web/wa-sqlite/${wasm}`);
+  expect(precache.filter((url) => url.includes('node_modules'))).toEqual([]);
+  for (const url of precache)
+    expect(existsSync(join(PWA_DIR, url === '/' ? 'index.html' : url.slice(1)))).toBe(true);
+  const workerFile = readdirSync(join(PWA_DIR, '_expo/static/js/web')).find((f) => f.startsWith('worker-'))!;
+  expect(readFileSync(join(PWA_DIR, '_expo/static/js/web', workerFile), 'utf8')).toContain(
+    `/assets/vendor/expo-sqlite/web/wa-sqlite/${wasm}`,
+  );
 
   await page.goto('/');
   await expect(visible(page, 'onboarding-welcome')).toBeVisible({ timeout: 60_000 });

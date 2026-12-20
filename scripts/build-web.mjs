@@ -1,8 +1,10 @@
 /**
  * Production web build (PWA, D-063):
  *   node scripts/build-web.mjs [outDir=dist]
- * 1. `expo export --platform web` with APP_VARIANT=production (display name "Walio").
- * 2. Removes the export's own metadata file.
+ * 1. `expo export --platform web` with APP_VARIANT=production (display name "Walio") and
+ *    WALIO_WEB_EXPORT=1 (package assets under /assets/vendor/, see scripts/metro/assetPathPlugin.js).
+ * 2. Removes the export's own metadata file; fails if any file or bundle URL still uses a
+ *    "node_modules" path (hosts such as Cloudflare do not upload those folders).
  * 3. Writes sw.js from scripts/sw.js with the build id (hash of every file) and the precache list.
  * No dependency beyond Node and the Expo CLI.
  */
@@ -24,7 +26,7 @@ const result = spawnSync(
   {
     cwd: root,
     stdio: 'inherit',
-    env: { ...process.env, APP_VARIANT: 'production', NODE_ENV: 'production' },
+    env: { ...process.env, APP_VARIANT: 'production', NODE_ENV: 'production', WALIO_WEB_EXPORT: '1' },
   },
 );
 if (result.status !== 0) process.exit(result.status ?? 1);
@@ -47,6 +49,17 @@ function walk(dir) {
 // the other once the entry bundle has run. Preloads placed after the entry scripts start them
 // next, without competing with the entry bundle (measured; preloading the SQLite wasm as well
 // delayed first paint on slow connections, D-064). Hashed names are only known after export.
+// Cloudflare (Wrangler) skips "node_modules" folders on upload: such a file would be missing in
+// production (D-067). Checked on the export itself, before the service worker lists it.
+const exported = walk(outDir).map((path) => relative(outDir, path).split(sep).join('/'));
+const hidden = exported.filter((file) => file.split('/').includes('node_modules'));
+const referencing = exported.filter(
+  (file) => file.endsWith('.js') && readFileSync(join(outDir, file), 'utf8').includes('/node_modules/'),
+);
+if (hidden.length > 0 || referencing.length > 0) {
+  throw new Error(`node_modules paths in the web build: ${[...hidden, ...referencing].join(', ')}`);
+}
+
 const routeChunks = walk(outDir)
   .map((path) => relative(outDir, path).split(sep).join('/'))
   .filter((file) => /^_expo\/static\/js\/web\/(_layout|index)-[0-9a-f]+\.js$/.test(file));

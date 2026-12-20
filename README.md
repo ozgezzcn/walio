@@ -170,7 +170,10 @@ npm run test:pwa      # Playwright on the production build (needs serve:web runn
 
 `dist/` can be served by any static host that can send custom response headers.
 `public/_headers` (Cloudflare Pages format, copied into `dist/`) sets a strict
-Content-Security-Policy and cross-origin isolation. No public deployment exists yet.
+Content-Security-Policy and cross-origin isolation. Assets that come from packages (the SQLite
+WebAssembly file, Expo Router images) are written to `assets/vendor/`, never to a `node_modules`
+folder, which some hosts (Cloudflare's Wrangler upload) skip; the build fails if such a path
+remains. No public deployment exists yet.
 
 How the web app behaves:
 

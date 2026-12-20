@@ -27,4 +27,14 @@ config.server.enhanceMiddleware = (middleware) => (req, res, next) => {
   return middleware(req, res, next);
 };
 
+// Production web build only (scripts/build-web.mjs): package assets are exported under
+// /assets/vendor/ instead of /assets/node_modules/, which Cloudflare's upload skips (D-067).
+// Not registered for the dev server or native exports.
+if (process.env.WALIO_WEB_EXPORT === '1') {
+  config.transformer.assetPlugins = [
+    ...(config.transformer.assetPlugins ?? []),
+    require.resolve('./scripts/metro/assetPathPlugin'),
+  ];
+}
+
 module.exports = config;

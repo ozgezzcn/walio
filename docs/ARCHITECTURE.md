@@ -30,7 +30,7 @@ src/
   i18n/                       i18next setup + locales/{tr,en}.json
 public/                       Web only: HTML template, manifest, icons, fonts (WOFF2), _headers (copied into the build)
 scripts/                      build-web.mjs (production web build + sw.js), serve-web.mjs (local host), sw.js,
-                              metro/ (Metro resolver stand-ins)
+                              metro/ (Metro resolver stand-ins; web-export asset path plugin, D-067)
 assets/                       brand/ (SVG sources + generate.mjs), images/ (icons, splash)
 ```
 
