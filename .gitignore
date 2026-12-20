@@ -1,0 +1,81 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+example
+
+# generated native folders
+/ios
+/android
+
+# Local AI-assistant working configuration (not part of the public repository)
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+
+# test output
+coverage/
+
+# Playwright visual QA output (baselines in e2e/__baselines__ are kept)
+e2e/.artifacts/
+
+# Internal review media and working records live outside the repository; never re-add them here
+docs/review/
+docs/overnight/
+docs/screenshots/
+*qr*.png
+
+# Never commit local databases, user backups or exports
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+walio-backup-*.json
+walio-expenses-*.csv
+paymobile-backup-*.json
+paymobile-expenses-*.csv
+
+# local env files (all variants)
+.env
+.env.*
+!.env.example
+
+# Playwright report output
+playwright-report/
+test-results/

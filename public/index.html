@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <!-- viewport-fit=cover exposes the iPhone safe-area insets; pinch zoom stays allowed. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>%WEB_TITLE%</title>
+    <meta
+      name="description"
+      content="Walio: a private, offline-first monthly budget. Your data stays on your device."
+    />
+    <meta name="theme-color" content="#F5F4FA" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#060A17" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <!-- iOS Home Screen app: standalone window, readable status bar, short name under the icon. -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Walio" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- Fonts start downloading with the JavaScript instead of after it (src/theme/fonts.web.ts). -->
+    <link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background-color: #f5f4fa;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+      }
+      @media (prefers-color-scheme: dark) {
+        html,
+        body {
+          background-color: #060a17;
+        }
+      }
+      /* The app scrolls inside its own views; the page itself never bounces or pulls to refresh. */
+      body {
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+      /* Full height of the visible area (dynamic toolbars included); on wide screens the phone
+         layout is centred at webMaxAppWidth (src/theme/tokens/layout.ts) instead of stretched. */
+      #root {
+        display: flex;
+        flex: 1;
+        height: 100%;
+        height: 100dvh;
+        max-width: 480px;
+        margin: 0 auto;
+        position: relative;
+      }
+      @media (min-width: 520px) {
+        #root {
+          box-shadow: 0 0 0 1px rgba(127, 127, 160, 0.18);
+        }
+      }
+      /* Launch mark while the app's JavaScript loads (the web counterpart of the native splash,
+         app.config.ts: 96 px brand mark on the theme background). React replaces it on first render. */
+      .launch {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        justify-content: center;
+        --tile-a: #6447f0;
+        --tile-b: #b39cff;
+        --stroke: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        .launch {
+          --tile-a: #4c8dff;
+          --tile-b: #22d3ee;
+          --stroke: #05102a;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>Walio needs JavaScript. / Walio için JavaScript gerekli.</noscript>
+    <div id="root">
+      <div class="launch" role="img" aria-label="Walio">
+        <svg width="96" height="96" viewBox="0 0 1024 1024" aria-hidden="true">
+          <defs>
+            <linearGradient id="launch-tile" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" style="stop-color: var(--tile-a)" />
+              <stop offset="1" style="stop-color: var(--tile-b)" />
+            </linearGradient>
+          </defs>
+          <rect width="1024" height="1024" rx="256" fill="url(#launch-tile)" />
+          <g
+            fill="none"
+            stroke-width="76.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            style="stroke: var(--stroke)"
+          >
+            <path d="M 269.92 701.13 A 307.2 307.2 0 0 1 306.44 283.71" stroke-opacity="0.26" />
+            <path
+              d="M 306.44 283.71 L 419.84 573.44 L 512.00 395.26 L 604.16 573.44 L 717.56 283.71 A 307.2 307.2 0 1 1 269.92 701.13"
+            />
+          </g>
+        </svg>
+      </div>
+    </div>
+  </body>
+</html>

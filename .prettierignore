@@ -1,0 +1,10 @@
+node_modules
+coverage
+dist
+.expo
+package-lock.json
+docs
+.claude
+CLAUDE.md
+README.md
+e2e/.artifacts/
