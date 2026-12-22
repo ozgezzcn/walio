@@ -9,7 +9,7 @@
 <p align="center">A local-first monthly budget app for iOS, Android and the web.</p>
 
 <p align="center">
-  <a href="https://walio.kesfiyat.workers.dev"><strong>Live demo</strong></a> ·
+  <a href="https://walio.ozgenurozcan.com"><strong>Live demo</strong></a> ·
   installable web app; data stays in your browser and it works offline after the first visit
 </p>
 
@@ -180,7 +180,7 @@ WebAssembly file, Expo Router images) are written to `assets/vendor/`, never to 
 folder, which some hosts (Cloudflare's Wrangler upload) skip; the build fails if such a path
 remains.
 
-The [live demo](https://walio.kesfiyat.workers.dev) is the same production build served by
+The [live demo](https://walio.ozgenurozcan.com) is the same production build served by
 Cloudflare Workers Static Assets: static files only, no Worker script, no backend
 ([`wrangler.jsonc`](wrangler.jsonc)). To publish a build to your own Cloudflare account:
 
